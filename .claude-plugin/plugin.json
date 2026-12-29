@@ -1,0 +1,7 @@
+{
+  "name": "evalgent",
+  "description": "Set up the Evalgent SDK in a Pipecat or LiveKit Agents voice agent: install, add the setup lines, set the key, and check the connection.",
+  "version": "0.1.0",
+  "author": { "name": "Evalgent" },
+  "license": "Apache-2.0"
+}
