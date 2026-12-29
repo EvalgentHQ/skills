@@ -41,6 +41,7 @@ PATTERNS = {
     "livekit_session_start": re.compile(r"\bsession\.start\s*\("),
     "main_guard": re.compile(r"""if\s+__name__\s*==\s*['"]__main__['"]"""),
     "load_dotenv": re.compile(r"\bload_dotenv\s*\("),
+    "evalgent": re.compile(r"^\s*(from|import)\s+evalgent\b", re.M),
     "evalgent_sdk": re.compile(r"\bevalgent_sdk\b"),
     "otel": re.compile(
         r"(TracerProvider\s*\(|set_tracer_provider\s*\(|\blogfire\b|\blangfuse\b|setup_tracing\s*\()"
@@ -65,6 +66,19 @@ def dep_spec(text: str, name: str) -> str | None:
     if not m:
         return None
     return (m.group(2) or "").strip()
+
+
+def installed_sdk(venv_dir: Path) -> dict[str, str]:
+    """Versions of `evalgent` (new) and `evalgent_sdk` (old pre-release) installed in a venv."""
+    found: dict[str, str] = {}
+    site_dirs = list(venv_dir.glob("lib/python*/site-packages")) + list(venv_dir.glob("Lib/site-packages"))
+    for site in site_dirs:
+        for info in site.glob("*.dist-info"):
+            name, _, version = info.name[: -len(".dist-info")].partition("-")
+            key = re.sub(r"[-_.]+", "_", name).lower()
+            if key in ("evalgent", "evalgent_sdk"):
+                found[key] = version
+    return found
 
 
 def python_files(root: Path):
@@ -159,7 +173,17 @@ def main() -> int:
                 "dir": name,
                 "has_pip": any((bindir / exe).exists() for exe in ("pip", "pip.exe", "pip3")),
                 "made_by_uv": bool(re.search(r"^\s*uv\s*=", cfg, re.M)),
+                "installed": installed_sdk(root / name),
             })
+
+    # Which SDK the project has: `evalgent` (current) or `evalgent_sdk` (old pre-release,
+    # to be replaced by evalgent>=0.1.0b4).
+    new_seen = bool(declared("evalgent") or hits["evalgent"]
+                    or any("evalgent" in v["installed"] for v in venvs))
+    old_seen = bool(declared("evalgent-sdk") or hits["evalgent_sdk"]
+                    or any("evalgent_sdk" in v["installed"] for v in venvs))
+    sdk_found = ("both" if new_seen and old_seen else "evalgent" if new_seen
+                 else "evalgent_sdk" if old_seen else None)
 
     result = {
         "project_dir": str(root),
@@ -167,7 +191,8 @@ def main() -> int:
         "declared_versions": {
             "pipecat-ai": declared("pipecat-ai"),
             "livekit-agents": declared("livekit-agents"),
-            "evalgent-sdk": declared("evalgent-sdk"),
+            "evalgent": declared("evalgent"),
+            "evalgent-sdk (old pre-release)": declared("evalgent-sdk"),
         },
         "python": {
             "running": ".".join(map(str, sys.version_info[:3])),
@@ -181,7 +206,9 @@ def main() -> int:
         "dependency_files": sorted(dep_texts),
         "entry_candidates": entry_candidates,
         "load_dotenv_in": hits["load_dotenv"],
-        "evalgent_sdk_already_in": hits["evalgent_sdk"],
+        "sdk_found": sdk_found,
+        "evalgent_already_in": hits["evalgent"],
+        "evalgent_sdk_already_in (old pre-release)": hits["evalgent_sdk"],
         "opentelemetry_setup_in": hits["otel"],
         "env_file": {
             "dotenv_exists": (root / ".env").exists(),

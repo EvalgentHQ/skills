@@ -59,8 +59,10 @@ Find out, and tell the user in one or two lines:
     is built and `session.start(...)` is awaited.
 - **Existing OpenTelemetry:** any `TracerProvider`, `set_tracer_provider`, Logfire, Langfuse or
   `setup_tracing` calls.
-- **Already installed?** `evalgent_sdk` imported or `evalgent-sdk` in the dependencies. If so,
-  check its version (step 2) instead of adding it twice.
+- **Already installed?** `evalgent` imported or in the dependencies. If so, check its version
+  (step 2) instead of adding it twice. Older pre-releases were named `evalgent-sdk`
+  (`import evalgent_sdk`): replace them with `evalgent>=0.1.0b4` and change those imports to
+  `import evalgent`.
 
 Optional helper: `python scripts/detect.py [project_dir]` (stdlib only, read-only) prints these
 findings as JSON. Use its output as a starting point and confirm by reading the files.
@@ -76,25 +78,25 @@ Stop politely and explain why if:
 
 ## 2. Install
 
-Use the extra that matches the framework: `evalgent-sdk[pipecat]` or `evalgent-sdk[livekit]`.
+Use the extra that matches the framework: `evalgent[pipecat]` or `evalgent[livekit]`.
 
-**Always give a minimum version: `>=0.1.0b4`.** The name `evalgent-sdk` on PyPI also holds an
+**Always give a minimum version: `>=0.1.0b4`.** The name `evalgent` on PyPI also holds an
 old `0.0.0` placeholder; an unpinned install can pick it and nothing works. The SDK is in
 beta: pip skips pre-releases unless the version specifier itself names one. `>=0.1.0b4` names a
 pre-release, so pip accepts beta versions from 0.1.0b4 up with no extra flag. Only an
-unversioned or non-beta specifier (`evalgent-sdk`, `>=0.1`) would need `--pre`.
+unversioned or non-beta specifier (`evalgent`, `>=0.1`) would need `--pre`.
 
 Add it with the project's own tool (`[livekit]` for LiveKit):
 
 | Project | Command |
 |---|---|
-| pip + `requirements.txt` | add `evalgent-sdk[pipecat]>=0.1.0b4` to `requirements.txt`, then `pip install -r requirements.txt` |
-| pip + `pyproject.toml` | add `"evalgent-sdk[pipecat]>=0.1.0b4"` to `[project].dependencies`, then `pip install -e .` |
-| venv made by uv (no pip in it) | edit the dependency file as above, then `uv pip install --python .venv/bin/python "evalgent-sdk[pipecat]>=0.1.0b4"` |
-| uv project (`uv.lock`) | `uv add "evalgent-sdk[pipecat]>=0.1.0b4"` |
-| Poetry | `poetry add "evalgent-sdk[pipecat]>=0.1.0b4" --allow-prereleases` |
-| Pipenv | `pipenv install "evalgent-sdk[pipecat]>=0.1.0b4"` |
-| PDM | `pdm add --prerelease "evalgent-sdk[pipecat]>=0.1.0b4"` |
+| pip + `requirements.txt` | add `evalgent[pipecat]>=0.1.0b4` to `requirements.txt`, then `pip install -r requirements.txt` |
+| pip + `pyproject.toml` | add `"evalgent[pipecat]>=0.1.0b4"` to `[project].dependencies`, then `pip install -e .` |
+| venv made by uv (no pip in it) | edit the dependency file as above, then `uv pip install --python .venv/bin/python "evalgent[pipecat]>=0.1.0b4"` |
+| uv project (`uv.lock`) | `uv add "evalgent[pipecat]>=0.1.0b4"` |
+| Poetry | `poetry add "evalgent[pipecat]>=0.1.0b4" --allow-prereleases` |
+| Pipenv | `pipenv install "evalgent[pipecat]>=0.1.0b4"` |
+| PDM | `pdm add --prerelease "evalgent[pipecat]>=0.1.0b4"` |
 
 Install into the environment the agent actually runs with (its venv), not the system Python.
 Don't pin it tighter than the project pins its other packages.
@@ -103,19 +105,19 @@ Don't pin it tighter than the project pins its other packages.
 release is on PyPI), install it directly:
 
 ```bash
-pip install "evalgent-sdk[pipecat] @ file:///path/to/evalgent_sdk-0.1.0b4-py3-none-any.whl"
+pip install "evalgent[pipecat] @ file:///path/to/evalgent-0.1.0b4-py3-none-any.whl"
 # a uv-made environment without pip:
-uv pip install --python .venv/bin/python "evalgent-sdk[pipecat] @ file:///path/to/evalgent_sdk-0.1.0b4-py3-none-any.whl"
+uv pip install --python .venv/bin/python "evalgent[pipecat] @ file:///path/to/evalgent-0.1.0b4-py3-none-any.whl"
 ```
 
 Don't write that local path into `requirements.txt`, `pyproject.toml` or a lockfile: it won't
-exist on another machine. Record `evalgent-sdk[pipecat]>=0.1.0b4` (or `[livekit]`) unless the user
+exist on another machine. Record `evalgent[pipecat]>=0.1.0b4` (or `[livekit]`) unless the user
 says otherwise.
 
 **Check the version.** In the agent's environment:
 
 ```bash
-python -c "import evalgent_sdk; print(evalgent_sdk.__version__)"
+python -c "import evalgent; print(evalgent.__version__)"
 ```
 
 - `0.0.0` (or no `__version__`): the placeholder was installed. Stop, uninstall it, and install
@@ -127,9 +129,9 @@ python -c "import evalgent_sdk; print(evalgent_sdk.__version__)"
 
 Copy the code from the framework's reference exactly. In short:
 
-- **Pipecat:** `import evalgent_sdk` and `evalgent_sdk.init()` once when the process starts,
+- **Pipecat:** `import evalgent` and `evalgent.init()` once when the process starts,
   before any `PipelineWorker` is built. See [references/pipecat.md](references/pipecat.md).
-- **LiveKit:** `evalgent_sdk.init()` once at start-up, and
+- **LiveKit:** `evalgent.init()` once at start-up, and
   `evalgent_livekit.observe(ctx, session)` in each job after the `AgentSession` is built and
   before `session.start()`. See [references/livekit.md](references/livekit.md).
 
@@ -175,11 +177,11 @@ already use, up to 128 letters, digits, `.`, `_` and `-`). Evalgent keeps a call
 carries the ID of an agent the user added. If the user's request already names the agent (the
 Evalgent dashboard's prompt does), use that ID; otherwise ask for it. Then:
 
-- One agent per service: pass `evalgent_sdk.init(agent_id="...")`, or set `EVALGENT_AGENT_ID`
+- One agent per service: pass `evalgent.init(agent_id="...")`, or set `EVALGENT_AGENT_ID`
   in the environment (and in `.env.example` as a placeholder). Either works; the ID isn't a
   secret.
 - Several agents in one service: leave `EVALGENT_AGENT_ID` out and name each call's agent
-  (Pipecat: `with evalgent_sdk.agent(agent_id):` around building the worker; LiveKit:
+  (Pipecat: `with evalgent.agent(agent_id):` around building the worker; LiveKit:
   `observe(ctx, session, agent_id=agent_id)`). See the framework's reference.
 
 **The ingest address.** Production customers set nothing: the SDK knows the address from the
@@ -212,13 +214,13 @@ Don't turn anything off unless the user asks. Recording and content stay on by d
 Run the SDK's check in the agent's environment, with its settings loaded:
 
 ```bash
-python -m evalgent_sdk verify            # --json for a machine-readable result
+python -m evalgent verify            # --json for a machine-readable result
 ```
 
 - It reads the environment only. An agent ID passed in code (`init(agent_id=...)`) isn't
   visible to it: pass it with `--agent-id <id>`.
 - If the settings live in `.env`, load them into the shell for this one command without
-  printing them: `set -a; . ./.env; set +a; python -m evalgent_sdk verify --agent-id <id>`
+  printing them: `set -a; . ./.env; set +a; python -m evalgent verify --agent-id <id>`
   (run it in a subshell, `( ... )`, so they don't stay in your shell).
 - It checks the switches, the key, the ingest address, that Evalgent answers and takes the key,
   the agent's ID (set, and added in Evalgent) and the framework version, each with a pass or a

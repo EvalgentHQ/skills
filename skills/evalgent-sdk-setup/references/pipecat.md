@@ -16,16 +16,16 @@ worker is built.
 
 ## Install
 
-Always with a minimum version (`evalgent-sdk` on PyPI also holds an old `0.0.0` placeholder):
+Always with a minimum version (`evalgent` on PyPI also holds an old `0.0.0` placeholder):
 
 ```bash
-pip install "evalgent-sdk[pipecat]>=0.1.0b4"
+pip install "evalgent[pipecat]>=0.1.0b4"
 ```
 
 `>=0.1.0b4` names a pre-release, so pip takes the beta without `--pre`. In a venv made by uv
-(no pip): `uv pip install --python .venv/bin/python "evalgent-sdk[pipecat]>=0.1.0b4"`. Other tools
+(no pip): `uv pip install --python .venv/bin/python "evalgent[pipecat]>=0.1.0b4"`. Other tools
 and a wheel file from Evalgent: see SKILL.md step 2. Then check
-`python -c "import evalgent_sdk; print(evalgent_sdk.__version__)"` is `0.1.0b4` or newer (stop
+`python -c "import evalgent; print(evalgent.__version__)"` is `0.1.0b4` or newer (stop
 on `0.0.0`).
 
 ## Environment
@@ -37,7 +37,7 @@ export EVALGENT_BUILD="v14"            # optional: the release you deploy
 export EVALGENT_ENVIRONMENT="production"  # optional: or staging
 ```
 
-Or pass the agent's ID in code, `evalgent_sdk.init(agent_id="...")`, instead of
+Or pass the agent's ID in code, `evalgent.init(agent_id="...")`, instead of
 `EVALGENT_AGENT_ID`.
 
 The SDK reads the process environment. If the project keeps these in a `.env` that nothing
@@ -54,9 +54,9 @@ Call `init()` once when the agent starts, before any `PipelineWorker` (`Pipeline
 Pipecat 1.3) is built:
 
 ```python
-import evalgent_sdk
+import evalgent
 
-evalgent_sdk.init()
+evalgent.init()
 
 # ...then build each call's pipeline worker as you do today:
 worker = PipelineWorker(pipeline, params=PipelineParams(enable_metrics=True))
@@ -83,7 +83,7 @@ Pipecat's own LLM-only workers are left alone.
 The user adds the agent in Evalgent with their own ID for it. Evalgent keeps a call only when
 it carries the ID of an agent the user added. Each call's agent ID is the first of:
 
-1. the ID given for the call, `with evalgent_sdk.agent(agent_id):`;
+1. the ID given for the call, `with evalgent.agent(agent_id):`;
 2. the service's ID, `EVALGENT_AGENT_ID` (or `init(agent_id=...)`);
 3. the service's or program's name (`OTEL_SERVICE_NAME`, else `booking_agent.py` is
    `booking-agent`). Calls are kept only if an agent was added with that ID; the SDK says so
@@ -98,7 +98,7 @@ Leave `EVALGENT_AGENT_ID` out and name each call's agent where its worker is bui
 user's own ID for it (each agent added with its ID in Evalgent):
 
 ```python
-with evalgent_sdk.agent(agent_id):
+with evalgent.agent(agent_id):
     worker = PipelineWorker(pipeline, ...)
 ```
 
@@ -118,7 +118,7 @@ Both sides of the call are recorded in stereo (caller left, agent right) as a 16
 uploaded when the call ends, then deleted locally. To skip recording:
 
 ```python
-evalgent_sdk.init(record=False)
+evalgent.init(record=False)
 ```
 
 To decide per call (for consent), pass a function of the call's ID; the recording is uploaded
@@ -126,11 +126,11 @@ only if it returns true:
 
 ```python
 consented: set[str] = set()  # filled in by your agent when the caller agrees
-evalgent_sdk.init(record=lambda call_id: call_id in consented)
+evalgent.init(record=lambda call_id: call_id in consented)
 ```
 
 To wait for consent during the call, use `defer_upload=True` and call
-`evalgent_sdk.upload_recording(call)` when the caller agrees. See [privacy.md](privacy.md) for
+`evalgent.upload_recording(call)` when the caller agrees. See [privacy.md](privacy.md) for
 this and the other switches.
 
 ## A prompt filled in per call
@@ -139,7 +139,7 @@ If the system prompt is filled in per call (a caller's name, their account), pas
 written so Evalgent gets the agent's setup at the first call:
 
 ```python
-evalgent_sdk.init(prompt_template="You help {caller_name} reschedule a visit.")
+evalgent.init(prompt_template="You help {caller_name} reschedule a visit.")
 ```
 
 Only offer this when the code clearly fills the prompt per call.
@@ -147,11 +147,11 @@ Only offer this when the code clearly fills the prompt per call.
 ## Check the setup
 
 ```bash
-python -m evalgent_sdk verify --agent-id <id>   # with the agent's environment loaded
+python -m evalgent verify --agent-id <id>   # with the agent's environment loaded
 ```
 
 `--agent-id` is needed when the ID is passed in code (verify reads only the environment). For
-settings in `.env`: `( set -a; . ./.env; set +a; python -m evalgent_sdk verify --agent-id <id> )`.
+settings in `.env`: `( set -a; . ./.env; set +a; python -m evalgent verify --agent-id <id> )`.
 It exits 0 when every check passes and never prints the key itself.
 
 ## Troubleshooting
@@ -171,7 +171,7 @@ It exits 0 when every check passes and never prints the key itself.
 - **Caller's side of the recording is silent** (Pipecat before 0.0.66): see Versions above.
 - **No `evalgent:` lines in the logs at all**: the SDK logs with Python's standard `logging`;
   Pipecat apps log with loguru, so its lines don't show unless standard logging is set up, for
-  example `logging.basicConfig(level=logging.INFO)`. Use `python -m evalgent_sdk verify`
+  example `logging.basicConfig(level=logging.INFO)`. Use `python -m evalgent verify`
   instead of reading logs.
-- **Still stuck:** the SDK logs under the `evalgent_sdk` logger, never the key or content. Ask
+- **Still stuck:** the SDK logs under the `evalgent` logger, never the key or content. Ask
   the user to share those lines (with any key removed).

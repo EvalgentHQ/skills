@@ -13,16 +13,16 @@ Node.js connects another way (OpenTelemetry); this skill doesn't cover it.
 
 ## Install
 
-Always with a minimum version (`evalgent-sdk` on PyPI also holds an old `0.0.0` placeholder):
+Always with a minimum version (`evalgent` on PyPI also holds an old `0.0.0` placeholder):
 
 ```bash
-pip install "evalgent-sdk[livekit]>=0.1.0b4"
+pip install "evalgent[livekit]>=0.1.0b4"
 ```
 
 `>=0.1.0b4` names a pre-release, so pip takes the beta without `--pre`. In a venv made by uv
-(no pip): `uv pip install --python .venv/bin/python "evalgent-sdk[livekit]>=0.1.0b4"`. Other tools
+(no pip): `uv pip install --python .venv/bin/python "evalgent[livekit]>=0.1.0b4"`. Other tools
 and a wheel file from Evalgent: see SKILL.md step 2. Then check
-`python -c "import evalgent_sdk; print(evalgent_sdk.__version__)"` is `0.1.0b4` or newer (stop
+`python -c "import evalgent; print(evalgent.__version__)"` is `0.1.0b4` or newer (stop
 on `0.0.0`).
 
 ## Environment
@@ -34,7 +34,7 @@ export EVALGENT_BUILD="v14"            # optional: the release you deploy
 export EVALGENT_ENVIRONMENT="production"  # optional: or staging
 ```
 
-Or pass the agent's ID in code, `evalgent_sdk.init(agent_id="...")`, instead of
+Or pass the agent's ID in code, `evalgent.init(agent_id="...")`, instead of
 `EVALGENT_AGENT_ID`.
 
 The SDK reads the process environment. If the project keeps these in a `.env` that nothing
@@ -51,10 +51,10 @@ Call `init()` once when the agent starts, and `observe()` in each job before
 `session.start()`:
 
 ```python
-import evalgent_sdk
-from evalgent_sdk import livekit as evalgent_livekit
+import evalgent
+from evalgent import livekit as evalgent_livekit
 
-evalgent_sdk.init()  # once at start-up
+evalgent.init()  # once at start-up
 
 
 async def entrypoint(ctx: JobContext) -> None:
@@ -92,7 +92,7 @@ The user adds the agent in Evalgent with their own ID for it. Evalgent keeps a c
 it carries the ID of an agent the user added. Each call's agent ID is the first of:
 
 1. the ID given for the call, `observe(ctx, session, agent_id=agent_id)` (or
-   `evalgent_sdk.agent(...)` around it);
+   `evalgent.agent(...)` around it);
 2. the service's ID, `EVALGENT_AGENT_ID` (or `init(agent_id=...)`);
 3. LiveKit's agent name, the one the job was dispatched to, when it has one;
 4. the service's or program's name (`OTEL_SERVICE_NAME`, else `booking_agent.py` is
@@ -127,7 +127,7 @@ Both sides of the call are recorded with LiveKit's own recorder and sent as Live
 (stereo, Ogg/Opus). To skip recording:
 
 ```python
-evalgent_sdk.init(record=False)
+evalgent.init(record=False)
 ```
 
 To decide per call (for consent), pass a function of the call's ID (the room's ID); the
@@ -135,11 +135,11 @@ recording is uploaded only if it returns true:
 
 ```python
 consented: set[str] = set()  # filled in by your agent when the caller agrees
-evalgent_sdk.init(record=lambda call_id: call_id in consented)
+evalgent.init(record=lambda call_id: call_id in consented)
 ```
 
 To wait for consent during the call, use `defer_upload=True` and call
-`evalgent_sdk.upload_recording(call)` when the caller agrees. See [privacy.md](privacy.md) for
+`evalgent.upload_recording(call)` when the caller agrees. See [privacy.md](privacy.md) for
 this and the other switches.
 
 ## Instructions filled in per call
@@ -148,7 +148,7 @@ If the agent's instructions are filled in per call (a caller's name, their accou
 as written so Evalgent gets the agent's setup at the first call:
 
 ```python
-evalgent_sdk.init(prompt_template="You help {caller_name} reschedule a visit.")
+evalgent.init(prompt_template="You help {caller_name} reschedule a visit.")
 ```
 
 Only offer this when the code clearly fills the instructions per call.
@@ -156,11 +156,11 @@ Only offer this when the code clearly fills the instructions per call.
 ## Check the setup
 
 ```bash
-python -m evalgent_sdk verify --agent-id <id>   # with the agent's environment loaded
+python -m evalgent verify --agent-id <id>   # with the agent's environment loaded
 ```
 
 `--agent-id` is needed when the ID is passed in code (verify reads only the environment). For
-settings in `.env`: `( set -a; . ./.env; set +a; python -m evalgent_sdk verify --agent-id <id> )`.
+settings in `.env`: `( set -a; . ./.env; set +a; python -m evalgent verify --agent-id <id> )`.
 It exits 0 when every check passes and never prints the key itself.
 
 ## Troubleshooting
@@ -179,5 +179,5 @@ It exits 0 when every check passes and never prints the key itself.
   reach the internet over https, and the call ended. In Evalgent, check the environment
   (`production` or `staging`) and the date range shown.
 - **Last spans missing**: raise `shutdown_process_timeout` (see above).
-- **Still stuck:** the SDK logs under the `evalgent_sdk` logger, never the key or content. Ask
+- **Still stuck:** the SDK logs under the `evalgent` logger, never the key or content. Ask
   the user to share those lines (with any key removed).

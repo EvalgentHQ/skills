@@ -37,14 +37,14 @@ Each is an `init()` argument; most also have an environment variable (`true`/`fa
 | `redact` | | none | `fn(attribute_name, value)` returns the value to send, or `None` to drop it; runs on every span attribute and on the announced setup |
 | `trace` | `EVALGENT_TRACE` | on | `False`: no spans at all; call details and recordings still go |
 | `record` | | on | `False` records nothing; a function `fn(call_id)` is asked when the call ends and the recording is uploaded only if it returns true (may be async, 5 s to answer; failure or timeout counts as no) |
-| `defer_upload` | `EVALGENT_DEFER_UPLOAD` | off | `True`: a recording is uploaded only after `evalgent_sdk.upload_recording(call)`, during the call or within `defer_timeout_s` (default 30 s) after it; otherwise deleted unsent |
+| `defer_upload` | `EVALGENT_DEFER_UPLOAD` | off | `True`: a recording is uploaded only after `evalgent.upload_recording(call)`, during the call or within `defer_timeout_s` (default 30 s) after it; otherwise deleted unsent |
 | `announce` | | on | `False`: keeps the agent's setup (prompt, tools) in the process |
 
 Per-call recording functions (each returns `False` if the call can't be named; none raises):
 
-- `evalgent_sdk.upload_recording(call)`: consent given.
-- `evalgent_sdk.discard_recording(call)`: delete it unsent at the call's end. Final.
-- `evalgent_sdk.abort_recording(call)`: stop recording now and delete what was recorded; the
+- `evalgent.upload_recording(call)`: consent given.
+- `evalgent.discard_recording(call)`: delete it unsent at the call's end. Final.
+- `evalgent.abort_recording(call)`: stop recording now and delete what was recorded; the
   call stays observed. Final.
 
 `call` is the call's ID or its handle: Pipecat's `PipelineWorker` (or its `conversation_id`),
@@ -61,7 +61,7 @@ Consent example:
 
 ```python
 consented: set[str] = set()  # filled in by your agent when the caller agrees
-evalgent_sdk.init(record=lambda call_id: call_id in consented)
+evalgent.init(record=lambda call_id: call_id in consented)
 ```
 
 Wire `consented` to the place the agent already learns consent (a tool call, a keypad answer,
@@ -71,9 +71,9 @@ a consent flow.
 ## Older SDK versions
 
 Before 0.1.0b4 only `record` and `announce` exist. Don't branch on what an old install has: ask
-the user to upgrade to `evalgent-sdk>=0.1.0b4` (with the framework's extra). To see what is
+the user to upgrade to `evalgent>=0.1.0b4` (with the framework's extra). To see what is
 installed:
 
 ```bash
-python -c "import evalgent_sdk; print(evalgent_sdk.__version__)"
+python -c "import evalgent; print(evalgent.__version__)"
 ```
