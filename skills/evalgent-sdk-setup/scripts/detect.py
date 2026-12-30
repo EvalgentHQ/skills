@@ -177,7 +177,7 @@ def main() -> int:
             })
 
     # Which SDK the project has: `evalgent` (current) or `evalgent_sdk` (old pre-release,
-    # to be replaced by evalgent>=0.1.0b4).
+    # to be replaced by evalgent>=0.1.0b5).
     new_seen = bool(declared("evalgent") or hits["evalgent"]
                     or any("evalgent" in v["installed"] for v in venvs))
     old_seen = bool(declared("evalgent-sdk") or hits["evalgent_sdk"]

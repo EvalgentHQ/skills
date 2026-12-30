@@ -19,19 +19,19 @@ worker is built.
 Always with a minimum version (`evalgent` on PyPI also holds an old `0.0.0` placeholder):
 
 ```bash
-pip install "evalgent[pipecat]>=0.1.0b4"
+pip install "evalgent[pipecat]>=0.1.0b5"
 ```
 
-`>=0.1.0b4` names a pre-release, so pip takes the beta without `--pre`. In a venv made by uv
-(no pip): `uv pip install --python .venv/bin/python "evalgent[pipecat]>=0.1.0b4"`. Other tools
+`>=0.1.0b5` names a pre-release, so pip takes the beta without `--pre`. In a venv made by uv
+(no pip): `uv pip install --python .venv/bin/python "evalgent[pipecat]>=0.1.0b5"`. Other tools
 and a wheel file from Evalgent: see SKILL.md step 2. Then check
-`python -c "import evalgent; print(evalgent.__version__)"` is `0.1.0b4` or newer (stop
+`python -c "import evalgent; print(evalgent.__version__)"` is `0.1.0b5` or newer (stop
 on `0.0.0`).
 
 ## Environment
 
 ```bash
-export EVALGENT_OBS_API_KEY="..."      # your ingest key (the user sets this, never the agent)
+export EVALGENT_OBS_API_KEY="ev_..."  # your SDK key (the user sets this, never the agent)
 export EVALGENT_AGENT_ID="..."         # your own ID for the agent
 export EVALGENT_BUILD="v14"            # optional: the release you deploy
 export EVALGENT_ENVIRONMENT="production"  # optional: or staging
@@ -44,7 +44,7 @@ The SDK reads the process environment. If the project keeps these in a `.env` th
 loads, set them where the agent runs, or call `load_dotenv()` (python-dotenv; ask before adding
 it) at the top of the entry point, before `init()`.
 
-Production customers set no address: the SDK knows it from the key's region. Set
+Production customers set no address: the SDK uses Evalgent's own address. Set
 `EVALGENT_INGEST_URL` (or `init(ingest_url=...)`) only if Evalgent gave you a different address,
 for example for a test setup.
 
@@ -156,11 +156,14 @@ It exits 0 when every check passes and never prints the key itself.
 
 ## Troubleshooting
 
-- **`evalgent: not started: EVALGENT_OBS_API_KEY is missing or isn't an Evalgent key`**: the
-  key isn't set in the process's environment (check `load_dotenv()` runs before `init()`), or
-  it's the wrong kind of key. The SDK needs an ingest key; a management key is refused.
-- **`evalgent: Evalgent refused ... (401)` or `(403)`**: the key was revoked or mistyped. The
-  user creates a new one in Evalgent and sets it again.
+- **`evalgent: not started: EVALGENT_OBS_API_KEY isn't an Evalgent SDK key (they start with
+  ev_)`**: the key isn't set in the process's environment (check `load_dotenv()` runs before
+  `init()`), or it isn't an SDK key: an old `evg_…` key no longer works. The user creates an SDK
+  key in Settings › API keys. With an `ev_…` key and this message, the installed SDK is older
+  than 0.1.0b5: upgrade it.
+- **`evalgent: Evalgent refused ... (401)` or `(403)`**: the line says why. A 401 means the
+  key was revoked, expired or mistyped; a 403 usually means it isn't an SDK key (another kind of
+  key can't send calls). The user creates an SDK key in Settings › API keys and sets it again.
 - **Calls don't appear, agent ID unknown**: the ID the calls carry doesn't match an agent added
   in Evalgent. Check the log line `evalgent: observing agent <id> (...)` and that the same ID
   is added in Evalgent (IDs ignore case).

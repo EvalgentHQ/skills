@@ -71,7 +71,8 @@ a consent flow.
 ## Older SDK versions
 
 Before 0.1.0b4 only `record` and `announce` exist. Don't branch on what an old install has: ask
-the user to upgrade to `evalgent>=0.1.0b4` (with the framework's extra). To see what is
+the user to upgrade to `evalgent>=0.1.0b5` (with the framework's extra; 0.1.0b5 is also the
+first release that accepts SDK keys, `ev_…`). To see what is
 installed:
 
 ```bash

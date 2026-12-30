@@ -19,8 +19,8 @@ Read the framework's reference before editing code:
 
 ## Safety rules
 
-- Never print, log, echo or commit a secret: the ingest key (`EVALGENT_OBS_API_KEY`, starts
-  `evg_`). Never write it into a tracked file. Ask the user to put it in their environment or
+- Never print, log, echo or commit a secret: the SDK key (`EVALGENT_OBS_API_KEY`, starts
+  `ev_`). Never write it into a tracked file. Ask the user to put it in their environment or
   `.env` themselves. Don't read `.env` back to check; check only that the variable is set (for
   example `python -c "import os; print(bool(os.environ.get('EVALGENT_OBS_API_KEY')))"`).
 - Never commit `.env`. Make sure it is in `.gitignore`.
@@ -61,7 +61,7 @@ Find out, and tell the user in one or two lines:
   `setup_tracing` calls.
 - **Already installed?** `evalgent` imported or in the dependencies. If so, check its version
   (step 2) instead of adding it twice. Older pre-releases were named `evalgent-sdk`
-  (`import evalgent_sdk`): replace them with `evalgent>=0.1.0b4` and change those imports to
+  (`import evalgent_sdk`): replace them with `evalgent>=0.1.0b5` and change those imports to
   `import evalgent`.
 
 Optional helper: `python scripts/detect.py [project_dir]` (stdlib only, read-only) prints these
@@ -80,23 +80,24 @@ Stop politely and explain why if:
 
 Use the extra that matches the framework: `evalgent[pipecat]` or `evalgent[livekit]`.
 
-**Always give a minimum version: `>=0.1.0b4`.** The name `evalgent` on PyPI also holds an
+**Always give a minimum version: `>=0.1.0b5`.** The name `evalgent` on PyPI also holds an
 old `0.0.0` placeholder; an unpinned install can pick it and nothing works. The SDK is in
-beta: pip skips pre-releases unless the version specifier itself names one. `>=0.1.0b4` names a
-pre-release, so pip accepts beta versions from 0.1.0b4 up with no extra flag. Only an
+beta: pip skips pre-releases unless the version specifier itself names one. `>=0.1.0b5` names a
+pre-release, so pip accepts beta versions from 0.1.0b5 up with no extra flag. 0.1.0b5 is the
+first release that accepts SDK keys (`ev_…`): don't go lower. Only an
 unversioned or non-beta specifier (`evalgent`, `>=0.1`) would need `--pre`.
 
 Add it with the project's own tool (`[livekit]` for LiveKit):
 
 | Project | Command |
 |---|---|
-| pip + `requirements.txt` | add `evalgent[pipecat]>=0.1.0b4` to `requirements.txt`, then `pip install -r requirements.txt` |
-| pip + `pyproject.toml` | add `"evalgent[pipecat]>=0.1.0b4"` to `[project].dependencies`, then `pip install -e .` |
-| venv made by uv (no pip in it) | edit the dependency file as above, then `uv pip install --python .venv/bin/python "evalgent[pipecat]>=0.1.0b4"` |
-| uv project (`uv.lock`) | `uv add "evalgent[pipecat]>=0.1.0b4"` |
-| Poetry | `poetry add "evalgent[pipecat]>=0.1.0b4" --allow-prereleases` |
-| Pipenv | `pipenv install "evalgent[pipecat]>=0.1.0b4"` |
-| PDM | `pdm add --prerelease "evalgent[pipecat]>=0.1.0b4"` |
+| pip + `requirements.txt` | add `evalgent[pipecat]>=0.1.0b5` to `requirements.txt`, then `pip install -r requirements.txt` |
+| pip + `pyproject.toml` | add `"evalgent[pipecat]>=0.1.0b5"` to `[project].dependencies`, then `pip install -e .` |
+| venv made by uv (no pip in it) | edit the dependency file as above, then `uv pip install --python .venv/bin/python "evalgent[pipecat]>=0.1.0b5"` |
+| uv project (`uv.lock`) | `uv add "evalgent[pipecat]>=0.1.0b5"` |
+| Poetry | `poetry add "evalgent[pipecat]>=0.1.0b5" --allow-prereleases` |
+| Pipenv | `pipenv install "evalgent[pipecat]>=0.1.0b5"` |
+| PDM | `pdm add --prerelease "evalgent[pipecat]>=0.1.0b5"` |
 
 Install into the environment the agent actually runs with (its venv), not the system Python.
 Don't pin it tighter than the project pins its other packages.
@@ -105,13 +106,13 @@ Don't pin it tighter than the project pins its other packages.
 release is on PyPI), install it directly:
 
 ```bash
-pip install "evalgent[pipecat] @ file:///path/to/evalgent-0.1.0b4-py3-none-any.whl"
+pip install "evalgent[pipecat] @ file:///path/to/evalgent-0.1.0b5-py3-none-any.whl"
 # a uv-made environment without pip:
-uv pip install --python .venv/bin/python "evalgent[pipecat] @ file:///path/to/evalgent-0.1.0b4-py3-none-any.whl"
+uv pip install --python .venv/bin/python "evalgent[pipecat] @ file:///path/to/evalgent-0.1.0b5-py3-none-any.whl"
 ```
 
 Don't write that local path into `requirements.txt`, `pyproject.toml` or a lockfile: it won't
-exist on another machine. Record `evalgent[pipecat]>=0.1.0b4` (or `[livekit]`) unless the user
+exist on another machine. Record `evalgent[pipecat]>=0.1.0b5` (or `[livekit]`) unless the user
 says otherwise.
 
 **Check the version.** In the agent's environment:
@@ -121,9 +122,9 @@ python -c "import evalgent; print(evalgent.__version__)"
 ```
 
 - `0.0.0` (or no `__version__`): the placeholder was installed. Stop, uninstall it, and install
-  again with `>=0.1.0b4`.
-- Older than `0.1.0b4`: ask the user to upgrade to `>=0.1.0b4` before going on. This skill
-  describes 0.1.0b4 and newer.
+  again with `>=0.1.0b5`.
+- Older than `0.1.0b5`: ask the user to upgrade to `>=0.1.0b5` before going on. Older releases
+  refuse SDK keys (`ev_…`). This skill describes 0.1.0b5 and newer.
 
 ## 3. Add the SDK's lines
 
@@ -144,9 +145,11 @@ why).
 
 The SDK reads its settings from the process environment (or from `init()`'s arguments).
 
-**The ingest key, `EVALGENT_OBS_API_KEY` (required).** The user creates an ingest key in
-Evalgent in **Settings › API Keys** and sets it in the agent's environment. Never ask for it in
-chat and never write it yourself.
+**The SDK key, `EVALGENT_OBS_API_KEY` (required).** The user creates an SDK key in Evalgent in
+**Settings › API keys** and sets it in the agent's environment. SDK keys start with `ev_`; the
+SDK needs `evalgent>=0.1.0b5` to accept them (older releases only knew the old `evg_…` keys,
+which no longer work). If the user still has an `evg_…` key, they create an SDK key to replace
+it. Never ask for the key in chat and never write it yourself.
 
 - If the project has a sample env file (`.env.example` or similar), add a placeholder line:
   `EVALGENT_OBS_API_KEY=`. Don't create a sample file if there isn't one. Ask the user to put
@@ -184,8 +187,8 @@ Evalgent dashboard's prompt does), use that ID; otherwise ask for it. Then:
   (Pipecat: `with evalgent.agent(agent_id):` around building the worker; LiveKit:
   `observe(ctx, session, agent_id=agent_id)`). See the framework's reference.
 
-**The ingest address.** Production customers set nothing: the SDK knows the address from the
-key's region. Set `EVALGENT_INGEST_URL` (or `init(ingest_url=...)`) only if Evalgent gave the
+**The ingest address.** Production customers set nothing: the SDK uses Evalgent's own address.
+Set `EVALGENT_INGEST_URL` (or `init(ingest_url=...)`) only if Evalgent gave the
 user a different address, for example for a test setup. It must be https.
 
 Optional: `EVALGENT_BUILD` (the release you deploy), `EVALGENT_ENVIRONMENT` (`production` or
@@ -222,17 +225,18 @@ python -m evalgent verify            # --json for a machine-readable result
 - If the settings live in `.env`, load them into the shell for this one command without
   printing them: `set -a; . ./.env; set +a; python -m evalgent verify --agent-id <id>`
   (run it in a subshell, `( ... )`, so they don't stay in your shell).
-- It checks the switches, the key, the ingest address, that Evalgent answers and takes the key,
+- It checks the switches, the key, the ingest address, that Evalgent answers and takes the key
+  (a key of the wrong kind fails here: the fix says to create an SDK key),
   the agent's ID (set, and added in Evalgent) and the framework version, each with a pass or a
   fail and what to fix. It exits 0 only when all pass. It sends one start-up signal, no call.
-- Show the user its output. It prints only the key's kind and region (`evg_us_ing_…`); if any
+- Show the user its output. It prints only the key's prefix (`ev_…`); if any
   longer part of a key appears, mask it before showing. Treat a custom `EVALGENT_INGEST_URL` as
   private too and mask it in what you show.
 
 Then ask the user to start the agent as they normally do, place one test call, and check in
 Evalgent › Observe › the agent that the new call appears.
 
-**Older SDK without `verify`** (before 0.1.0b4; upgrade instead if you can): the SDK's start-up
+**Older SDK without `verify`** (before 0.1.0b4; upgrade instead): the SDK's start-up
 line `evalgent: observing agent <id> (<environment>)`, or `evalgent: not started: <why>`, goes
 to Python's standard `logging` at INFO. Pipecat apps log with loguru, so the line doesn't show
 unless standard logging is configured, for example `logging.basicConfig(level=logging.INFO)`
